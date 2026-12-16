@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Berry Bites Survey App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 820px;
+      margin: 24px auto;
+      padding: 16px;
+      background: #f3f4f8;
+      color: #1f2937;
+    }
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .nav-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .nav-btn.active {
+      background: #6d28d9;
+      color: #ffffff;
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .survey-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #fafafa;
+      margin-bottom: 12px;
+    }
+    .form-section {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .q-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    select, input[type="text"], input[type="date"], input[type="number"], input[type="password"], button.primary-btn {
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button.primary-btn {
+      background: #6d28d9;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      padding: 12px;
+    }
+    button.secondary-btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .form-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .form-btn {
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .form-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .q-block {
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .bar-row {
+      margin: 6px 0;
+    }
+    .bar-track {
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: #6d28d9;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .delete-btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #dc2626;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .setting-item {
+      padding: 18px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .setting-item:last-child {
+      border-bottom: none;
+    }
+    .lock-screen {
+      text-align: center;
+      padding: 30px 10px;
+    }
+    .lock-screen input {
+      max-width: 240px;
+      margin: 10px auto;
+      display: block;
+      text-align: center;
+      font-size: 18px;
+    }
+    .confirm-box {
+      margin-top: 10px;
+      padding: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      display: none;
+    }
+    .confirm-box input {
+      margin: 8px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #f8fafc;
+    }
+    .status-msg {
+      color: #15803d;
+      font-weight: bold;
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+      font-size: 15px;
+    }
+    .error-msg {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 6px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-bar">
+    <button class="nav-btn active" onclick="showPage('graphPage', this)">1. See Graphs</button>
+    <button class="nav-btn" onclick="showPage('allDataPage', this)">2. See All Data</button>
+    <button class="nav-btn" onclick="showPage('settingsPage', this)">3. Settings</button>
+  </div>
+
+  <!-- PAGE 1: SEE GRAPHS -->
+  <div id="graphPage" class="page active">
+    <div class="card">
+      <h2 id="surveyHeading">Berry Bites Label Survey — Response Graphs</h2>
+      <div class="form-tabs">
+        <button type="button" class="form-btn active" onclick="selectGraphForm('Form A', this)">Form A</button>
+        <button type="button" class="form-btn" onclick="selectGraphForm('Form B', this)">Form B</button>
+        <button type="button" class="form-btn" onclick="selectGraphForm('Form C', this)">Form C</button>
+      </div>
+      <img id="graphFormImage" class="survey-img" src="form-a.jpg" alt="Berry Bites Label Survey Form A" />
+      <p id="graphTotal"><strong>Total responses:</strong> 0</p>
+      <div id="summaryContainer"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: SEE ALL DATA -->
+  <div id="allDataPage" class="page">
+    <div class="card">
+      <div class="top-row">
+        <div>
+          <h2 style="margin-bottom: 4px;">All Collected Data</h2>
+          <p style="margin: 0; color: #4b5563;">
+            <strong>People Answered:</strong> <span id="peopleCount">0</span> (1 person = Form A + Form B + Form C) |
+            <strong>Total Form Rows:</strong> <span id="allTotalCount">0</span>
+          </p>
+        </div>
+        <button type="button" class="delete-btn" onclick="triggerDeletePromptFromData()">Delete All Data</button>
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Person #</th>
+              <th>Date</th>
+              <th>Grade</th>
+              <th>Form</th>
+              <th>Score (/3)</th>
+              <th>Q1</th>
+              <th>Q2</th>
+              <th>Q3</th>
+              <th>Q4</th>
+            </tr>
+          </thead>
+          <tbody id="allDataBody">
+            <tr><td colspan="9">No responses recorded yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: SETTINGS -->
+  <div id="settingsPage" class="page">
+    <div class="card">
+      <h2>Settings</h2>
+      
+      <!-- Step 1: Math Challenge Gate -->
+      <div id="lockStep1" class="lock-screen">
+        <h3>Step 1: Math Challenge</h3>
+        <p>Solve this multiplication problem to continue:</p>
+        <p id="mathProblem" style="font-size: 20px; font-weight: bold; color: #6d28d9; margin: 12px 0;"></p>
+        <input type="number" id="mathAnswerInput" placeholder="Your answer" />
+        <button type="button" class="primary-btn" onclick="checkMathAnswer()" style="max-width: 240px; margin: 10px auto 0 auto;">Submit Answer</button>
+        <div id="mathError" class="error-msg"></div>
+      </div>
+
+      <!-- Step 2: Name Gate -->
+      <div id="lockStep2" class="lock-screen" style="display: none;">
+        <h3>Step 2: Name Verification</h3>
+        <p>Type the secret name to continue:</p>
+        <input type="text" id="nameInput" placeholder="Enter name" />
+        <button type="button" class="primary-btn" onclick="checkName()" style="max-width: 240px; margin: 10px auto 0 auto;">Submit Name</button>
+        <div id="nameError" class="error-msg"></div>
+      </div>
+
+      <!-- Step 3: Passcode Gate -->
+      <div id="lockStep3" class="lock-screen" style="display: none;">
+        <h3>Step 3: Passcode Check</h3>
+        <p>Enter the secret passcode to unlock settings:</p>
+        <input type="password" id="passcodeInput" placeholder="Passcode" maxlength="6" />
+        <button type="button" class="primary-btn" onclick="checkPasscode()" style="max-width: 240px; margin: 10px auto 0 auto;">Unlock Settings</button>
+        <div id="passcodeError" class="error-msg"></div>
+      </div>
+
+      <!-- Step 4: Unlocked Settings Content -->
+      <div id="settingsContent" style="display: none;">
+        
+        <!-- ANSWER KEY SETUP -->
+        <div class="setting-item">
+          <h3>Correct Answer Key Setup</h3>
+          <p>Set the correct answers for each form so the app grades submissions automatically.</p>
+          
+          <!-- Form A Answers -->
+          <div class="form-section">
+            <h4>Form A Correct Answers</h4>
+            <div class="entry-grid">
+              <div>
+                <label><strong>Q1: Gummies</strong></label><br />
+                <select id="key_a_q1">
+                  <option>A. 3 gummies</option>
+                  <option>B. 4 gummies</option>
+                  <option>C. 10 gummies</option>
+                  <option>D. I'm not sure</option>
+                </select>
+              </div>
+              <div>
+                <label><strong>Q2: Sugar Teaspoons</strong></label><br />
+                <select id="key_a_q2">
+                  <option>A. 2 teaspoons</option>
+                  <option>B. 3 teaspoons</option>
+                  <option>C. 4 teaspoons</option>
+                  <option>D. I'm not sure</option>
+                </select>
+              </div>
+              <div>
+                <label><strong>Q3: Sugar Grams</strong></label><br />
+                <select id="key_a_q3">
+                  <option>A. 8 grams</option>
+                  <option>B. 10 grams</option>
+                  <option>C. 12 grams</option>
+                  <option>D. I'm not sure</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form B Answers -->
+          <div class="form-section">
+            <h4>Form B Correct Answers</h4>
+            <div class="entry-grid">
+              <div>
+                <label><strong>Q1: Gummies</strong></label><br />
+                <select id="key_b_q1">
+                  <option>A. 3 gummies</option>
+                  <option>B. 4 gummies</option>
+                  <option>C. 10 gummies</option>
+                  <option>D. I'm not sure</option>
+                </select>
+              </div>
+              <div>
+                <label><strong>Q2: Sugar Teaspoons</strong></label><br />
+                <select id="key_b_q2">
+                  <option>A. 2 teaspoons</option>
+                  <option>B. 3 teaspoons</option>
+                  <option>C. 4 teaspoons</option>
+                  <option>D. I'm not sure</option>
+                </select>
+              </div>
+              <div>
+                <label><strong>Q3: Sugar Grams</strong></label><br />
+                <select id="key_b_q3">
+                  <option>A. 8 grams</option>
+                  <option>B. 10 grams</option>
+                  <option>C. 12 grams</option>
+                  <option>D. I'm not sure</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form C Answers -->
+          <div class="form-section">
+            <h4>Form C Correct Answers</h4>
+            <div class="entry-grid">
+              <div>
+                <label><strong>Q1: Gummies</strong></label><br />
+                <select id="key_c_q1">
+                  <option>A. 3 gummies</option>
+                  <option>B. 4 gummies</option>
+                  <option>C. 10 gummies</option>
+                  <option>D. I'm not sure</option>
+                </select>
+              </div>
+              <div>
+                <label><strong>Q2: Sugar Teaspoons</strong></label><br />
+                <select id="key_c_q2">
+                  <option>A. 2 teaspoons</option>
+                  <option>B. 3 teaspoons</option>
+                  <option>C. 4 teaspoons</option>
+                  <option>D. I'm not sure</option>
+                </select>
+              </div>
+              <div>
+                <label><strong>Q3: Sugar Grams</strong></label><br />
+                <select id="key_c_q3">
+                  <option>A. 8 grams</option>
+                  <option>B. 10 grams</option>
+                  <option>C. 12 grams</option>
+                  <option>D. I'm not sure</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADD RESPONSE SECTION INSIDE SETTINGS -->
+        <div class="setting-item">
+          <h3>Add New Response (1 Person = Forms A, B &amp; C)</h3>
+          <form id="entryForm">
+            <div class="entry-grid" style="margin-bottom: 16px;">
+              <div>
+                <label><strong>Date:</strong></label><br />
+                <input type="date" id="entryDate" required />
+              </div>
+              <div>
+                <label><strong>Grade:</strong></label><br />
+                <input type="text" id="entryGrade" placeholder="e.g. 4th Grade" required />
+              </div>
+            </div>
+
+            <!-- FORM A -->
+            <div class="form-section">
+              <h4>Form A</h4>
+              <img class="survey-img" src="form-a.jpg" alt="Berry Bites Form A" />
+              <div class="entry-grid">
+                <div>
+                  <label><strong>1. Gummies in one serving?</strong></label><br />
+                  <select id="a_q1">
+                    <option>A. 3 gummies</option>
+                    <option>B. 4 gummies</option>
+                    <option>C. 10 gummies</option>
+                    <option>D. I'm not sure</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>2. Teaspoons of added sugar?</strong></label><br />
+                  <select id="a_q2">
+                    <option>A. 2 teaspoons</option>
+                    <option>B. 3 teaspoons</option>
+                    <option>C. 4 teaspoons</option>
+                    <option>D. I'm not sure</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>3. Grams of added sugar?</strong></label><br />
+                  <select id="a_q3">
+                    <option>A. 8 grams</option>
+                    <option>B. 10 grams</option>
+                    <option>C. 12 grams</option>
+                    <option>D. I'm not sure</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>4. What is your gender?</strong></label><br />
+                  <select id="a_q4">
+                    <option>A. Girl</option>
+                    <option>B. Boy</option>
+                    <option>C. Another way</option>
+                    <option>D. I prefer not to answer</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- FORM B -->
+            <div class="form-section">
+              <h4>Form B</h4>
+              <img class="survey-img" src="form-b.jpg" alt="Berry Bites Form B" />
+              <div class="entry-grid">
+                <div>
+                  <label><strong>1. Gummies in one serving?</strong></label><br />
+                  <select id="b_q1">
+                    <option>A. 3 gummies</option>
+                    <option>B. 4 gummies</option>
+                    <option>C. 10 gummies</option>
+                    <option>D. I'm not sure</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>2. Teaspoons of added sugar?</strong></label><br />
+                  <select id="b_q2">
+                    <option>A. 2 teaspoons</option>
+                    <option>B. 3 teaspoons</option>
+                    <option>C. 4 teaspoons</option>
+                    <option>D. I'm not sure</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>3. Grams of added sugar?</strong></label><br />
+                  <select id="b_q3">
+                    <option>A. 8 grams</option>
+                    <option>B. 10 grams</option>
+                    <option>C. 12 grams</option>
+                    <option>D. I'm not sure</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>4. What is your gender?</strong></label><br />
+                  <select id="b_q4">
+                    <option>A. Girl</option>
+                    <option>B. Boy</option>
+                    <option>C. Another way</option>
+                    <option>D. I prefer not to answer</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- FORM C -->
+            <div class="form-section">
+              <h4>Form C</h4>
+              <img class="survey-img" src="form-c.jpg" alt="Berry Bites Form C" />
+              <div class="entry-grid">
+                <div>
+                  <label><strong>1. Gummies in one serving?</strong></label><br />
+                  <select id="c_q1">
+                    <option>A. 3 gummies</option>
+                    <option>B. 4 gummies</option>
+                    <option>C. 10 gummies</option>
+                    <option>D. I'm not sure</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>2. Teaspoons of added sugar?</strong></label><br />
+                  <select id="c_q2">
+                    <option>A. 2 teaspoons</option>
+                    <option>B. 3 teaspoons</option>
+                    <option>C. 4 teaspoons</option>
+                    <option>D. I'm not sure</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>3. Grams of added sugar?</strong></label><br />
+                  <select id="c_q3">
+                    <option>A. 8 grams</option>
+                    <option>B. 10 grams</option>
+                    <option>C. 12 grams</option>
+                    <option>D. I'm not sure</option>
+                  </select>
+                </div>
+                <div>
+                  <label><strong>4. What is your gender?</strong></label><br />
+                  <select id="c_q4">
+                    <option>A. Girl</option>
+                    <option>B. Boy</option>
+                    <option>C. Another way</option>
+                    <option>D. I prefer not to answer</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="primary-btn">Save Response (Forms A, B &amp; C)</button>
+          </form>
+          <div id="saveMsg" class="status-msg">Response saved successfully!</div>
+        </div>
+
+        <!-- SURVEY TITLE -->
+        <div class="setting-item">
+          <label for="titleInput"><strong>Survey Title</strong></label><br /><br />
+          <input type="text" id="titleInput" value="Berry Bites Label Survey" oninput="updateTitle()" />
+        </div>
+
+        <!-- IMAGE VISIBILITY -->
+        <div class="setting-item">
+          <label>
+            <input type="checkbox" id="toggleImages" checked onchange="toggleImageVisibility()" />
+            <strong>Show label images on pages</strong>
+          </label>
+        </div>
+
+        <!-- EXPORT CSV -->
+        <div class="setting-item">
+          <strong>Export Data</strong>
+          <p>Download all collected answers as a spreadsheet file (.csv).</p>
+          <button type="button" class="secondary-btn" onclick="exportCSV()">Download CSV</button>
+        </div>
+
+        <!-- DELETE DATA -->
+        <div class="setting-item">
+          <strong>Reset Survey Data</strong>
+          <p>Remove every saved response from Form A, Form B, and Form C.</p>
+          <button type="button" class="delete-btn" onclick="triggerDeletePrompt()">Delete All Data</button>
+          <div id="confirmBox" class="confirm-box">
+            <label for="confirmInput">Type <strong>Berry_Bites!</strong> to confirm deletion:</label>
+            <input type="text" id="confirmInput" placeholder="Berry_Bites!" />
+            <button type="button" class="delete-btn" onclick="confirmDeleteData()">Confirm Delete</button>
+            <div id="errorMsg" class="error-msg"></div>
+          </div>
+          <div id="settingsMsg" class="status-msg">All data deleted successfully.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    document.getElementById("entryDate").value = `${year}-${month}-${day}`;
+
+    const questions = [
+      {
+        key: "q1",
+        title: "1. How many gummies are in one serving?",
+        options: ["A. 3 gummies", "B. 4 gummies", "C. 10 gummies", "D. I'm not sure"]
+      },
+      {
+        key: "q2",
+        title: "2. How many teaspoons of added sugar are in one serving?",
+        options: ["A. 2 teaspoons", "B. 3 teaspoons", "C. 4 teaspoons", "D. I'm not sure"]
+      },
+      {
+        key: "q3",
+        title: "3. How many grams of added sugar are in one serving?",
+        options: ["A. 8 grams", "B. 10 grams", "C. 12 grams", "D. I'm not sure"]
+      },
+      {
+        key: "q4",
+        title: "4. What is your gender?",
+        options: ["A. Girl", "B. Boy", "C. Another way", "D. I prefer not to answer"]
+      }
+    ];
+
+    const formImages = {
+      "Form A": "form-a.jpg",
+      "Form B": "form-b.jpg",
+      "Form C": "form-c.jpg"
+    };
+
+    let allResponses = JSON.parse(localStorage.getItem("berryBitesResponses")) || [];
+    let personCounter = parseInt(localStorage.getItem("berryBitesCounter"), 10) || 0;
+    let graphForm = "Form A";
+    let currentCorrectAnswer = 0;
+
+    function showPage(pageId, btnElement) {
+      document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+      btnElement.classList.add("active");
+      if (pageId === "graphPage") renderGraphs();
+      if (pageId === "allDataPage") renderAllData();
+      if (pageId === "settingsPage") resetSettingsLock();
+    }
+
+    function resetSettingsLock() {
+      document.getElementById("lockStep1").style.display = "block";
+      document.getElementById("lockStep2").style.display = "none";
+      document.getElementById("lockStep3").style.display = "none";
+      document.getElementById("settingsContent").style.display = "none";
+      document.getElementById("mathAnswerInput").value = "";
+      document.getElementById("mathError").textContent = "";
+      document.getElementById("nameInput").value = "";
+      document.getElementById("nameError").textContent = "";
+      document.getElementById("passcodeInput").value = "";
+      document.getElementById("passcodeError").textContent = "";
+      document.getElementById("confirmBox").style.display = "none";
+      generateMathProblem();
+    }
+
+    function generateMathProblem() {
+      const num1 = Math.floor(Math.random() * 900) + 100;
+      const num2 = Math.floor(Math.random() * 900) + 100;
+      currentCorrectAnswer = num1 * num2;
+      document.getElementById("mathProblem").textContent = num1.toLocaleString() + " × " + num2.toLocaleString() + " = ?";
+    }
+
+    function checkMathAnswer() {
+      const userAns = parseInt(document.getElementById("mathAnswerInput").value, 10);
+      if (userAns === currentCorrectAnswer) {
+        document.getElementById("lockStep1").style.display = "none";
+        document.getElementById("lockStep2").style.display = "block";
+      } else {
+        document.getElementById("mathError").textContent = "Incorrect answer. Try again or check your math!";
+      }
+    }
+
+    function checkName() {
+      const nameVal = document.getElementById("nameInput").value.trim().toLowerCase();
+      if (nameVal === "inaaya") {
+        document.getElementById("lockStep2").style.display = "none";
+        document.getElementById("lockStep3").style.display = "block";
+      } else {
+        document.getElementById("nameError").textContent = "Incorrect name. Try again.";
+      }
+    }
+
+    function checkPasscode() {
+      const code = document.getElementById("passcodeInput").value;
+      if (code === "2627") {
+        document.getElementById("lockStep3").style.display = "none";
+        document.getElementById("settingsContent").style.display = "block";
+      } else {
+        document.getElementById("passcodeError").textContent = "Incorrect passcode. Try again.";
+      }
+    }
+
+    function selectGraphForm(formName, btnElement) {
+      graphForm = formName;
+      btnElement.parentElement.querySelectorAll(".form-btn").forEach(btn => btn.classList.remove("active"));
+      btnElement.classList.add("active");
+      const img = document.getElementById("graphFormImage");
+      img.src = formImages[formName];
+      img.alt = "Berry Bites Label Survey " + formName;
+      renderGraphs();
+    }
+
+    document.getElementById("entryForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      personCounter += 1;
+      const dateVal = document.getElementById("entryDate").value;
+      const gradeVal = document.getElementById("entryGrade").value;
+
+      const a_q1 = document.getElementById("a_q1").value;
+      const a_q2 = document.getElementById("a_q2").value;
+      const a_q3 = document.getElementById("a_q3").value;
+      const a_q4 = document.getElementById("a_q4").value;
+
+      const b_q1 = document.getElementById("b_q1").value;
+      const b_q2 = document.getElementById("b_q2").value;
+      const b_q3 = document.getElementById("b_q3").value;
+      const b_q4 = document.getElementById("b_q4").value;
+
+      const c_q1 = document.getElementById("c_q1").value;
+      const c_q2 = document.getElementById("c_q2").value;
+      const c_q3 = document.getElementById("c_q3").value;
+      const c_q4 = document.getElementById("c_q4").value;
+
+      let scoreA = 0;
+      if (a_q1 === document.getElementById("key_a_q1").value) scoreA++;
+      if (a_q2 === document.getElementById("key_a_q2").value) scoreA++;
+      if (a_q3 === document.getElementById("key_a_q3").value) scoreA++;
+
+      let scoreB = 0;
+      if (b_q1 === document.getElementById("key_b_q1").value) scoreB++;
+      if (b_q2 === document.getElementById("key_b_q2").value) scoreB++;
+      if (b_q3 === document.getElementById("key_b_q3").value) scoreB++;
+
+      let scoreC = 0;
+      if (c_q1 === document.getElementById("key_c_q1").value) scoreC++;
+      if (c_q2 === document.getElementById("key_c_q2").value) scoreC++;
+      if (c_q3 === document.getElementById("key_c_q3").value) scoreC++;
+
+      allResponses.push({
+        person: personCounter,
+        date: dateVal,
+        grade: gradeVal,
+        form: "Form A",
+        score: scoreA + "/3",
+        q1: a_q1, q2: a_q2, q3: a_q3, q4: a_q4
+      });
+
+      allResponses.push({
+        person: personCounter,
+        date: dateVal,
+        grade: gradeVal,
+        form: "Form B",
+        score: scoreB + "/3",
+        q1: b_q1, q2: b_q2, q3: b_q3, q4: b_q4
+      });
+
+      allResponses.push({
+        person: personCounter,
+        date: dateVal,
+        grade: gradeVal,
+        form: "Form C",
+        score: scoreC + "/3",
+        q1: c_q1, q2: c_q2, q3: c_q3, q4: c_q4
+      });
+
+      localStorage.setItem("berryBitesResponses", JSON.stringify(allResponses));
+      localStorage.setItem("berryBitesCounter", personCounter);
+
+      const msg = document.getElementById("saveMsg");
+      msg.style.display = "block";
+      setTimeout(() => { msg.style.display = "none"; }, 2000);
+    });
+
+    function renderGraphs() {
+      const entries = allResponses.filter(item => item.form === graphForm);
+      const total = entries.length;
+      document.getElementById("graphTotal").innerHTML =
+        "<strong>Total responses for " + graphForm + ":</strong> " + total;
+
+      let html = "";
+      questions.forEach(q => {
+        html += "<div class='q-block'><strong>" + q.title + "</strong>";
+        q.options.forEach(opt => {
+          const count = entries.filter(item => item[q.key] === opt).length;
+          const pct = total === 0 ? 0 : Math.round((count / total) * 100);
+          html += `
+            <div class="bar-row">
+              <div>${opt} — <strong>${count}</strong> (${pct}%)</div>
+              <div class="bar-track"><div class="bar-fill" style="width: ${pct}%;"></div></div>
+            </div>
+          `;
+        });
+        html += "</div>";
+      });
+      document.getElementById("summaryContainer").innerHTML = html;
+    }
+
+    function renderAllData() {
+      const peopleAnswered = Math.floor(allResponses.length / 3);
+      document.getElementById("peopleCount").textContent = peopleAnswered;
+      document.getElementById("allTotalCount").textContent = allResponses.length;
+
+      const tbody = document.getElementById("allDataBody");
+      if (allResponses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9">No responses recorded yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = allResponses.map(row => `
+        <tr>
+          <td>Person ${row.person}</td>
+          <td>${row.date}</td>
+          <td>${row.grade}</td>
+          <td>${row.form}</td>
+          <td>${row.score}</td>
+          <td>${row.q1}</td>
+          <td>${row.q2}</td>
+          <td>${row.q3}</td>
+          <td>${row.q4}</td>
+        </tr>
+      `).join("");
+    }
+
+    function updateTitle() {
+      const newTitle = document.getElementById("titleInput").value.trim();
+      document.getElementById("surveyHeading").textContent = (newTitle || "Berry Bites Label Survey") + " — Response Graphs";
+    }
+
+    function toggleImageVisibility() {
+      const show = document.getElementById("toggleImages").checked;
+      document.querySelectorAll(".survey-img").forEach(img => {
+        img.style.display = show ? "block" : "none";
+      });
+    }
+
+    function exportCSV() {
+      const headers = ["Person", "Date", "Grade", "Form", "Score", "Q1_Gummies", "Q2_Teaspoons", "Q3_Grams", "Q4_Gender"];
+      const rows = allResponses.map(r => [
+        `Person ${r.person}`,
+        `"${r.date}"`,
+        `"${r.grade}"`,
+        `"${r.form}"`,
+        `"${r.score}"`,
+        `"${r.q1}"`,
+        `"${r.q2}"`,
+        `"${r.q3}"`,
+        `"${r.q4}"`
+      ].join(","));
+
+      const csvContent = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "berry_bites_survey_data.csv";
+      link.click();
+    }
+
+    function triggerDeletePromptFromData() {
+      showPage('settingsPage', document.querySelectorAll('.nav-btn')[2]);
+    }
+
+    function triggerDeletePrompt() {
+      const box = document.getElementById("confirmBox");
+      box.style.display = "block";
+      document.getElementById("confirmInput").value = "";
+      document.getElementById("errorMsg").textContent = "";
+    }
+
+    function confirmDeleteData() {
+      const typedText = document.getElementById("confirmInput").value;
+      if (typedText === "Berry_Bites!") {
+        allResponses = [];
+        personCounter = 0;
+        localStorage.removeItem("berryBitesResponses");
+        localStorage.removeItem("berryBitesCounter");
+        renderGraphs();
+        renderAllData();
+        document.getElementById("confirmBox").style.display = "none";
+        const msg = document.getElementById("settingsMsg");
+        msg.style.display = "block";
+        setTimeout(() => { msg.style.display = "none"; }, 1800);
+      } else {
+        document.getElementById("errorMsg").textContent = "Incorrect text. Please type Berry_Bites! exactly.";
+      }
+    }
+
+    renderGraphs();
+  </script>
+</body>
+</html>
